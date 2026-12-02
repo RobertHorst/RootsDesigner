@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use RootsDesigner, please cite the software and the paper below."
+type: software
+title: "RootsDesigner: design tool for high-flow Roots blower rotor profiles"
+version: 0.4.1
+date-released: 2026-12-02
+authors:
+  - family-names: Horst
+    given-names: Robert
+    affiliation: "Horst Tech LLC"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+repository-code: "https://github.com/RobertHorst/RootsDesigner"
+license-url: "https://github.com/RobertHorst/RootsDesigner/blob/main/License.txt"
+abstract: >-
+  RootsDesigner generates Roots blower rotor profiles from a circle rolling
+  inside and outside the pitch curve of identical non-circular gears, with
+  Fixed-ratio and No-slip profile methods. It reports clearances, lobe and
+  shell geometry and airflow, plots the meshing rotors and exports the profile
+  as a CSV spline for Autodesk Fusion. MATLAB and Python versions are included.
+keywords:
+  - Roots blower
+  - rotor profile
+  - non-circular gears
+  - epicycloid
+  - MATLAB
+  - Python
+references:
+  - type: article
+    title: "A family of high-flow Roots blower profiles based on non-circular gears and the coin rotation paradox"
+    authors:
+      - family-names: Horst
+        given-names: Robert
+    year: 2026
+    doi: 10.31224/4850
+    journal: engrXiv

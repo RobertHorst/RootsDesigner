@@ -7,7 +7,7 @@ Defaults, Add/Delete row, Run All, Plot marked rows, Export CSV).
 
 The math lives in roots_profile.py (the vectorized NumPy/SciPy core) —
 this module only adds the GUI. Settings shared by both tabs (above the
-tabs): profile method (Averaged or Noslip rolling), units (SI or Imperial),
+tabs): profile method (Fixed-ratio or No-slip), units (SI or Imperial),
 rotor speed (RPM) and discharge-opening diameter for the outlet velocity.
 
 Usage:
@@ -73,8 +73,8 @@ from roots_profile import (
 
 APP_NAME = "Roots Profile Designer"
 APP_VENDOR = "Horst Tech LLC"
-VERSION = "0.4.0"
-VERSION_DATE = "2026-11-20"
+VERSION = "0.4.1"
+VERSION_DATE = "2026-12-02"
 
 N_RESULT_ROWS = 17  # rows returned by roots_profile.format_results
 
@@ -273,7 +273,7 @@ class RootsProfileWindow(QMainWindow):
         self.reset_btn = QPushButton("Return to Defaults")
         self.reset_btn.setToolTip(
             "Set Shell Diameter mode (130 mm), 1000 RPM, rotor height 100 mm,\n"
-            "Averaged method and the default 3-lobe parameters.\n"
+            "Fixed-ratio method and the default 3-lobe parameters.\n"
             "The Units choice is kept.")
         self.reset_btn.clicked.connect(self._return_to_defaults)
         mode_row.addWidget(self.reset_btn)
@@ -288,10 +288,11 @@ class RootsProfileWindow(QMainWindow):
         self.method_combo = QComboBox()
         for key, label in METHODS.items():
             self.method_combo.addItem(label, key)
-        self.method_combo.setCurrentIndex(0)  # Averaged (paper Eqs 5-6)
+        self.method_combo.setCurrentIndex(0)  # Fixed-ratio (paper Eqs 5-6)
         self.method_combo.setToolTip(
-            "Averaged: fixed-ratio construction of the paper (default).\n"
-            "Noslip rolling: circle rolls without slip on the pitch curve.")
+            "Fixed-ratio (FR): circle turns at a fixed ratio to the pitch\n"
+            "angle, paper Eqs 5-6 (default).\n"
+            "No-slip (NS): circle rolls without slip on the pitch curve.")
         sform.addRow("Profile Method", self.method_combo)
 
         self.input_combo = QComboBox()

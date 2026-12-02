@@ -10,7 +10,9 @@
 %   Set Shell Diameter — input shell_d, solve for shaft spacing 
 %
 % Settings (above tabs, used by both tabs):
-%   Profile Method — Averaged (paper Eqs 5-6, default) or Noslip rolling
+%   Profile Method — Fixed-ratio (FR, paper Eqs 5-6, default) or No-slip (NS)
+%                    (internal keys 'averaged' / 'noslip' are kept for
+%                    compatibility)
 %   Units          — SI (flow CMM, velocity m/s) or Imperial (CFM, ft/min);
 %                    dimensions are always entered in mm
 %   Rotor Speed    — RPM used for flow and outlet velocity
@@ -23,8 +25,8 @@
 
 classdef RootsProfileApp < matlab.apps.AppBase
     properties (Constant)
-        VERSION = "0.4.0"
-        VERSION_DATE = "2026-11-20"
+        VERSION = "0.4.1"
+        VERSION_DATE = "2026-12-02"
         NRES = 17                   % rows in the Results panel (incl. 3 headers)
         BATCH_BAD_COLS = [2 3 4 13 14 15]  % batch result columns zeroed on interference
         APP_NAME = "Roots Profile Designer"
@@ -130,7 +132,7 @@ classdef RootsProfileApp < matlab.apps.AppBase
 
         % ---- Return to Defaults -----------------------------------------
         % Start-up state: Set Shell Diameter (130 mm), 1000 RPM, rotor
-        % height 100 mm, Averaged method, default 3-lobe parameters.
+        % height 100 mm, Fixed-ratio method, default 3-lobe parameters.
         % The Units choice is kept.
         function applyDefaults(app)
             app.MethodDropDown.Value = 'averaged';
@@ -731,7 +733,7 @@ classdef RootsProfileApp < matlab.apps.AppBase
             app.ReturnDefaultsBtn = uibutton(app.ModeRow,'push', ...
                 'Text','Return to Defaults', ...
                 'Tooltip',['Set Shell Diameter (130 mm), 1000 RPM, rotor ' ...
-                           'height 100 mm, Averaged method and default ' ...
+                           'height 100 mm, Fixed-ratio method and default ' ...
                            '3-lobe parameters. Units are kept.']);
             app.ReturnDefaultsBtn.Layout.Row = 1;
             app.ReturnDefaultsBtn.Layout.Column = 2;
@@ -756,11 +758,12 @@ classdef RootsProfileApp < matlab.apps.AppBase
                 lb.Layout.Row = k; lb.Layout.Column = 1;
             end
             app.MethodDropDown = uidropdown(sgl, ...
-                'Items',{'Averaged','Noslip rolling'}, ...
+                'Items',{'Fixed-ratio','No-slip'}, ...
                 'ItemsData',{'averaged','noslip'},'Value','averaged', ...
-                'Tooltip',['Averaged: fixed-ratio construction of the paper ' ...
-                           '(default). Noslip rolling: circle rolls without ' ...
-                           'slip on the pitch curve.']);
+                'Tooltip',['Fixed-ratio (FR): circle turns at a fixed ratio ' ...
+                           'to the pitch angle, paper Eqs 5-6 (default). ' ...
+                           'No-slip (NS): circle rolls without slip on the ' ...
+                           'pitch curve.']);
             app.MethodDropDown.Layout.Row = 1;
             app.MethodDropDown.Layout.Column = 2;
             app.MethodDropDown.ValueChangedFcn = chg;
@@ -1288,7 +1291,9 @@ end
 
 function R = rootsCompute(nodes, ex, offset, rotor_H, shellgap, ss, points, method, rpm, outlet_d)
     % Core Roots profile computation (no plotting).
-    % method:   'averaged' (paper Eqs 5-6, default) or 'noslip' (true rolling)
+    % method:   'averaged' = Fixed-ratio (paper Eqs 5-6, default) or
+    %           'noslip' = No-slip (true rolling). 'fixed-ratio', 'FR',
+    %           'no-slip' and 'NS' are also accepted.
     % rpm:      rotor speed for flow / velocity
     % outlet_d: discharge opening diameter (mm) for the mean outlet velocity
     % All lengths in mm; flows returned in m^3/min (CMM) in the struct R.
@@ -1353,13 +1358,15 @@ function R = rootsCompute(nodes, ex, offset, rotor_H, shellgap, ss, points, meth
 end
 
 function m = normalizeMethodLocal(method)
+    % Map a method name to its internal key: 'averaged' (Fixed-ratio, FR)
+    % or 'noslip' (No-slip, NS). The v0.4.0 names are still accepted.
     m = lower(regexprep(char(method), '[\s_\-]', ''));
-    if startsWith(m, 'avg') || startsWith(m, 'averaged')
+    if any(strcmp(m, {'fr','fixedratio'})) || startsWith(m, 'avg')
         m = 'averaged';
-    elseif startsWith(m, 'noslip')
+    elseif strcmp(m, 'ns') || startsWith(m, 'noslip')
         m = 'noslip';
     else
-        error('Unknown profile method "%s"; use Averaged or Noslip rolling.', method);
+        error('Unknown profile method "%s"; use Fixed-ratio or No-slip.', method);
     end
 end
 
@@ -1597,7 +1604,7 @@ function R = designComputeLocal(nodes, ex, kind, value, rotor_H, shellgap, isSD,
 end
 
 function [r, rho_max, rho_min] = rollingRadiusAveragedLocal(nodes, ex, ss)
-    % Rolling-circle radius used by the 'averaged' method (unchanged from
+    % Rolling-circle radius used by the Fixed-ratio method (unchanged from
     % v0.3): r_c = L / (4 pi N), L = arc length of the conjugate curve
     % ss - rho(theta + pi/N) of the uncorrected base gear (Eq 2 applied to
     % the Eq 1 gear). Kept as-is so existing profiles reproduce exactly.
@@ -1615,7 +1622,7 @@ function [r, rho_max, rho_min] = rollingRadiusAveragedLocal(nodes, ex, ss)
 end
 
 function [xy, r] = rawProfileAveragedLocal(nodes, ex, ss, points)
-    % Paper Eqs 5-6: fixed-ratio construction, circle centre on the radial line.
+    % Fixed-ratio method (paper Eqs 5-6): circle centre on the radial line.
     r = rollingRadiusAveragedLocal(nodes, ex, ss);
     p  = (1:points)';
     th = (p - 1) * (2*pi / points);
@@ -1637,7 +1644,7 @@ function [xy, r] = rawProfileAveragedLocal(nodes, ex, ss, points)
 end
 
 function [xy, r] = rawProfileNoslipLocal(nodes, ex, ss, points)
-    % True rolling without slip of a circle on the rho3 pitch curve: the
+    % No-slip method: true rolling of a circle on the rho3 pitch curve: the
     % circle centre lies on the curve normal and the circle turns by
     % +/- ds / r_c. Closure (2N arcs of one full turn) forces
     % r_c = L / (4 pi N), L = arc length of rho3. Output points are
