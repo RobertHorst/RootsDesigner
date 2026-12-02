@@ -6,9 +6,12 @@ area efficiency, lambda_r / lambda_w, min/avg mesh gap, max angle deviation
 before interference, flow and outlet velocity), then plots the six-angle
 rotor mesh figure.
 
-Two profile methods are available:
+Two profile methods are available. The paper calls them Fixed-ratio (FR)
+and No-slip (NS); the internal keys 'averaged' and 'noslip' are kept for
+backward compatibility, and either form is accepted as input.
 
-  'averaged'        The original RootsDesigner construction (paper Eqs 5-6).
+  Fixed-ratio ('averaged')
+                    The original RootsDesigner construction (paper Eqs 5-6).
                     The generating circle turns at a fixed rate,
                     phi = (2N +/- 1) * theta, and its centre is placed along
                     the radial line at rho3 +/- r_c. This is a fixed-ratio
@@ -17,7 +20,8 @@ Two profile methods are available:
                     addendum and dedendum. Default; reproduces v0.3 profiles
                     and spline CSVs exactly.
 
-  'noslip'          True rolling without slip. The circle centre is placed
+  No-slip ('noslip')
+                    True rolling without slip. The circle centre is placed
                     along the pitch-curve normal and the circle turns by
                     d(phi) = ds / r_c, where s is arc length along rho3, so
                     r_c = (arc length of rho3) / (4 pi N).
@@ -29,14 +33,14 @@ Usage:
     from roots_profile import roots_profile_script
     r = roots_profile_script()                                   # defaults
     r = roots_profile_script(nodes=4, ex=0.17, offset=1.85)
-    r = roots_profile_script(method='noslip', rpm=2000, units='Imperial')
+    r = roots_profile_script(method='no-slip', rpm=2000, units='Imperial')
     r = roots_profile_script(ss_or_shelld=130, mode='sd')         # solve ss
     r = roots_profile_script(do_plot=False)                       # numbers only
 
 Or from the command line:
     python3 roots_profile.py
     python3 roots_profile.py --nodes 4 --ex 0.17 --offset 1.85
-    python3 roots_profile.py --method noslip --rpm 2000 --units Imperial
+    python3 roots_profile.py --method no-slip --rpm 2000 --units Imperial
     python3 roots_profile.py --mode sd --ss-or-shelld 130
     python3 roots_profile.py --min-gap 2          # solve offset for 2 mm gap
     python3 roots_profile.py --max-angle-dev 3    # solve offset for 3 deg
@@ -63,18 +67,24 @@ class Cancelled(Exception):
     returns True (used by the GUI to stop a running batch promptly)."""
 MPS_TO_FPM = 196.8503937007874       # 1 m/s in ft/min
 
-METHODS = {'averaged': 'Averaged', 'noslip': 'Noslip rolling'}
+# Internal key -> display name. The keys predate the paper's Fixed-ratio /
+# No-slip naming and are kept for compatibility with existing scripts.
+METHODS = {'averaged': 'Fixed-ratio', 'noslip': 'No-slip'}
 UNIT_SYSTEMS = ('SI', 'Imperial')
 
 
 def normalize_method(method):
-    """Accept 'averaged' / 'noslip' or their display names."""
+    """Return the internal key ('averaged' or 'noslip') for a method name.
+
+    Accepts the paper's names (Fixed-ratio / FR, No-slip / NS), the internal
+    keys, and the v0.4.0 display names (Averaged, Noslip rolling).
+    """
     m = str(method).strip().lower().replace('-', '').replace('_', '').replace(' ', '')
-    if m.startswith('avg') or m.startswith('averaged'):
+    if m in ('fr', 'fixedratio') or m.startswith('avg') or m.startswith('averaged'):
         return 'averaged'
-    if m.startswith('noslip'):
+    if m in ('ns',) or m.startswith('noslip'):
         return 'noslip'
-    raise ValueError(f"Unknown profile method {method!r}; use 'averaged' or 'noslip'.")
+    raise ValueError(f"Unknown profile method {method!r}; use 'fixed-ratio' or 'no-slip'.")
 
 
 def normalize_units(units):
@@ -344,7 +354,7 @@ def close_approach_angles(gaps, nodes, tol):
 
 
 def _rolling_radius_averaged(nodes, ex, ss):
-    """Rolling-circle radius used by the 'averaged' method (unchanged from v0.3).
+    """Rolling-circle radius used by the Fixed-ratio method (unchanged from v0.3).
 
     r_c = L / (4 pi N), where L is the arc length of the conjugate curve
     ss - rho(theta + pi/N) of the uncorrected base gear (paper Eq 2 applied
@@ -366,7 +376,7 @@ def _rolling_radius_averaged(nodes, ex, ss):
 
 
 def _raw_profile_averaged(nodes, ex, ss, points):
-    """Paper Eqs 5-6: fixed-ratio construction, centre on the radial line."""
+    """Fixed-ratio method (paper Eqs 5-6): centre on the radial line."""
     r, _, _ = _rolling_radius_averaged(nodes, ex, ss)
     p = np.arange(1, points + 1)
     th = (p - 1) * (2 * np.pi / points)
@@ -393,7 +403,7 @@ def _raw_profile_averaged(nodes, ex, ss, points):
 
 
 def _raw_profile_noslip(nodes, ex, ss, points, dense=200000):
-    """True rolling without slip of a circle on the rho3 pitch curve.
+    """No-slip method: true rolling of a circle on the rho3 pitch curve.
 
     The circle centre lies on the pitch-curve normal at the contact point and
     the circle turns by d(phi) = ds / r_c (outside, addendum) or -ds / r_c
@@ -900,7 +910,9 @@ def roots_profile_script(nodes=3, ex=0.245, offset=2.72, rotor_H=100,
     input_kind: 'offset' (default; uses offset), 'min_gap' (mm) or
             'max_angle_dev' (deg); for the last two the offset is solved
             for to give input_value.
-    method: 'averaged' (default, paper Eqs 5-6) or 'noslip' (true rolling).
+    method: 'fixed-ratio' (default, paper Eqs 5-6; internal key 'averaged')
+            or 'no-slip' (true rolling; internal key 'noslip').
+            FR, NS and the v0.4.0 names are also accepted.
     units:  'SI' (flow in CMM, velocity in m/s) or 'Imperial' (CFM, ft/min).
     rpm:    rotor speed used for flow and velocity.
     outlet_d: discharge opening diameter (mm) for the outlet velocity.
@@ -954,7 +966,9 @@ def _build_arg_parser():
     p.add_argument('--shellgap', type=float, default=2)
     p.add_argument('--ss-or-shelld', type=float, default=80.4)
     p.add_argument('--points', type=int, default=1001)
-    p.add_argument('--method', choices=['averaged', 'noslip'], default='averaged')
+    p.add_argument('--method', type=normalize_method, default='averaged',
+                   help="profile method: fixed-ratio (FR, default) or no-slip "
+                        "(NS); the older names averaged / noslip also work")
     p.add_argument('--rpm', type=float, default=1000)
     p.add_argument('--outlet-d', type=float, default=51.0, dest='outlet_d',
                    help='discharge opening diameter in mm (for outlet velocity)')
