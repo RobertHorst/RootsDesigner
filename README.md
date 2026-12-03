@@ -1,8 +1,6 @@
 # RootsDesigner
 
-<!-- After the first Zenodo release, replace CONCEPT_DOI below with the concept
-     DOI shown on the Zenodo record (the "Cite all versions" DOI). -->
-[![DOI](https://zenodo.org/badge/DOI/CONCEPT_DOI.svg)](https://doi.org/CONCEPT_DOI)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24764799.svg)](https://doi.org/10.5281/zenodo.24764799)
 
 Latest stable release: **v0.4.1**
 

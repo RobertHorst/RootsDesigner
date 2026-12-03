@@ -4,6 +4,7 @@ type: software
 title: "RootsDesigner: design tool for high-flow Roots blower rotor profiles"
 version: 0.4.1
 date-released: 2026-12-02
+doi: 10.5281/zenodo.24764799
 authors:
   - family-names: Horst
     given-names: Robert
