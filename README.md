@@ -1,6 +1,6 @@
 # RootsDesigner
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24764799.svg)](https://doi.org/10.5281/zenodo.24764799)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24764798.svg)](https://doi.org/10.5281/zenodo.24764798)
 
 Latest stable release: **v0.4.1**
 
