@@ -25,8 +25,8 @@
 
 classdef RootsProfileApp < matlab.apps.AppBase
     properties (Constant)
-        VERSION = "0.4.1"
-        VERSION_DATE = "2026-12-02"
+        VERSION = "0.4.2"
+        VERSION_DATE = "2026-12-03"
         NRES = 17                   % rows in the Results panel (incl. 3 headers)
         BATCH_BAD_COLS = [2 3 4 13 14 15]  % batch result columns zeroed on interference
         APP_NAME = "Roots Profile Designer"
@@ -1361,7 +1361,7 @@ function m = normalizeMethodLocal(method)
     % Map a method name to its internal key: 'averaged' (Fixed-ratio, FR)
     % or 'noslip' (No-slip, NS). The v0.4.0 names are still accepted.
     m = lower(regexprep(char(method), '[\s_\-]', ''));
-    if any(strcmp(m, {'fr','fixedratio'})) || startsWith(m, 'avg')
+    if any(strcmp(m, {'fr','fixedratio','averaged'})) || startsWith(m, 'avg')
         m = 'averaged';
     elseif strcmp(m, 'ns') || startsWith(m, 'noslip')
         m = 'noslip';

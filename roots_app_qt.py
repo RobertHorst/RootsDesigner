@@ -73,8 +73,8 @@ from roots_profile import (
 
 APP_NAME = "Roots Profile Designer"
 APP_VENDOR = "Horst Tech LLC"
-VERSION = "0.4.1"
-VERSION_DATE = "2026-12-02"
+VERSION = "0.4.2"
+VERSION_DATE = "2026-12-03"
 
 N_RESULT_ROWS = 17  # rows returned by roots_profile.format_results
 
