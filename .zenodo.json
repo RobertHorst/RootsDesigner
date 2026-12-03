@@ -1,7 +1,7 @@
 {
   "title": "RootsDesigner: design tool for high-flow Roots blower rotor profiles",
   "upload_type": "software",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "RootsDesigner generates Roots blower rotor profiles from a circle rolling inside and outside the pitch curve of identical non-circular gears, with Fixed-ratio and No-slip profile methods. It reports clearances, lobe and shell geometry and airflow, plots the meshing rotors and exports the profile as a CSV spline for Autodesk Fusion. MATLAB and Python versions are included. Licensed under the Horst Tech Non-Commercial Software License (License.txt).",
   "creators": [
     {
